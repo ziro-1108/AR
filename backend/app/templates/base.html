@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Auto Report{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">AR <span>Auto Report</span></a>
+    <nav><a href="/">보고서</a><a href="/processors">가공 코드</a><a href="/templates">HTML 템플릿</a></nav>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+  <script src="{{ url_for('static', path='/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

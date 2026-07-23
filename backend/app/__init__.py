@@ -1,0 +1,2 @@
+"""Auto Report application package."""
+

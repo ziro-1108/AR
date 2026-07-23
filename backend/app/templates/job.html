@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ job.request_number }} · Auto Report{% endblock %}
+{% block content %}
+<section class="page-head job-head"><div><a class="back" href="/">← 전체 작업</a><span class="eyebrow">REPORT #{{ job.id }}</span><h1>{{ job.request_number }}</h1><p>{{ job.processor_name }}{% if job.template_name %} · {{ job.template_name }}{% endif %}</p></div><span id="job-status" class="status status-{{ job.status|lower }} large">{{ job.status }}</span></section>
+<div class="detail-grid">
+  <section class="card"><h2>처리 정보</h2><dl><div><dt>생성 요청</dt><dd>{{ job.created_at }}</dd></div><div><dt>완료</dt><dd>{{ job.completed_at or '—' }}</dd></div><div><dt>데이터 행</dt><dd>{{ job.row_count if job.row_count is not none else '—' }}</dd></div></dl>
+    <h3>조회 조건</h3><div class="chips">{% for key, value in job.conditions.items() %}<span><b>{{ key }}</b> {{ value }}</span>{% endfor %}</div>
+    {% if job.error_message %}<div class="error-box">{{ job.error_message }}</div>{% endif %}
+    {% if job.status in ['PENDING', 'RUNNING'] %}<div class="progress"><i></i></div><p class="muted">GetData에서 데이터를 가져오고 있습니다…</p>{% endif %}
+  </section>
+  <aside class="card actions"><h2>결과 파일</h2>
+    {% if job.status == 'COMPLETED' %}<a class="download" href="/jobs/{{ job.id }}/download/xlsx"><span class="file-icon">X</span><div><strong>XLSX 다운로드</strong><small>가공된 전체 데이터</small></div><b>↓</b></a>{% if job.html_path %}<a class="download" href="/jobs/{{ job.id }}/download/html"><span class="file-icon html">H</span><div><strong>HTML 다운로드</strong><small>메일용 보고서 · 5MB 미만</small></div><b>↓</b></a>{% endif %}{% else %}<div class="empty compact">작업 완료 후 파일을 받을 수 있습니다.</div>{% endif %}
+    {% if job.status == 'COMPLETED' and job.html_path %}<div class="divider"></div><h2>메일 전송 Mock</h2><form method="post" action="/jobs/{{ job.id }}/email"><label>수신인<input name="recipients" required placeholder="a@company.com, b@company.com"></label><button class="button secondary full">Mock 전송</button></form>{% if job.emails %}<p class="success-copy">최근 Mock 전송 {{ job.emails[0].created_at }}</p>{% endif %}{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}{% if job.status in ['PENDING', 'RUNNING'] %}<script>watchJob({{ job.id }});</script>{% endif %}{% endblock %}
+

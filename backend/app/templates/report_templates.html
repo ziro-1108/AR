@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}HTML 템플릿 · Auto Report{% endblock %}
+{% block content %}
+<section class="page-head"><div><span class="eyebrow">TEMPLATES</span><h1>HTML 보고서 템플릿</h1><p>Jinja 문법으로 메일용 HTML을 구성합니다.</p></div></section>
+<div class="layout admin-layout">
+  <form class="card form-card" method="post" action="/templates">
+    <div class="section-head"><h2>새 템플릿 등록</h2><span class="soft-tag">5MB 제한</span></div>
+    <label>템플릿 이름<input name="name" required placeholder="예: 경영진 요약 보고서"></label>
+    <label>설명<input name="description" placeholder="템플릿 용도를 설명하세요"></label>
+    <label>Jinja HTML<textarea class="code-editor" name="html_source" rows="18" required>{{ default_template }}</textarea></label>
+    <details><summary>사용 가능한 변수</summary><code>conditions, columns, rows, row_count, generated_at</code></details>
+    <button class="button primary" type="submit">HTML 템플릿 등록</button>
+  </form>
+  <section class="card collection"><h2>등록된 템플릿</h2>{% for item in report_templates %}<article><strong>{{ item.name }}</strong><p>{{ item.description or '설명 없음' }}</p><small>{{ item.created_at }}</small></article>{% endfor %}</section>
+</div>
+{% endblock %}
+

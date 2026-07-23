@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}보고서 생성 · Auto Report{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><span class="eyebrow">REPORT WORKSPACE</span><h1>새 보고서 만들기</h1><p>조건을 조합하고, 가공 코드와 출력 형식을 선택하세요.</p></div>
+  <div class="hero-stat"><strong>{{ job_count }}</strong><span>전체 작업</span></div>
+</section>
+
+<div class="layout">
+  <form class="card form-card" method="post" action="/jobs" id="job-form">
+    <div class="section-head"><div><span class="step">01</span><h2>조회 조건</h2></div><span class="required-note">의뢰번호 필수</span></div>
+    <label>의뢰번호<input name="request_number" placeholder="예: N20260724_A1B2" pattern="[Nn][0-9]{8}_[A-Za-z0-9]{4}" maxlength="14" autocomplete="off" required><small class="field-help">N + YYYYMMDD + _ + 영문/숫자 4자리</small></label>
+    <div id="conditions" class="conditions"></div>
+    <button class="button ghost" type="button" id="add-condition">+ 조건 추가</button>
+    <input type="hidden" name="conditions_json" id="conditions-json" value="[]">
+
+    <div class="divider"></div>
+    <div class="section-head"><div><span class="step">02</span><h2>가공 및 출력</h2></div></div>
+    <label>Python 가공 코드<select name="processor_id" required>{% for item in processors %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}</select></label>
+    <label>HTML 보고서 <span class="muted">선택 사항</span><select name="template_id"><option value="">적용하지 않음 — XLSX만 생성</option>{% for item in report_templates %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}</select></label>
+    <div class="notice">GetData 호출에는 약 20~30초가 걸립니다. 제출 후 진행 상태가 자동으로 갱신됩니다.</div>
+    <button class="button primary full" type="submit">보고서 생성 시작 <span>→</span></button>
+  </form>
+
+  <section class="card history" id="job-history">
+    <div class="section-head history-head"><div><span class="step">03</span><h2>최근 작업</h2></div><label class="job-search"><span aria-hidden="true">⌕</span><input id="job-search" type="search" placeholder="의뢰번호 검색" autocomplete="off"></label></div>
+    <div class="job-scroll-area" id="job-scroll-area">
+    {% if jobs %}
+      <div class="job-list" id="job-list">{% for job in jobs %}<a class="job-row" href="/jobs/{{ job.id }}"><div><strong>{{ job.request_number }}</strong><small>{{ job.processor_name }}{% if job.template_name %} · {{ job.template_name }}{% endif %}</small></div><div class="job-meta"><span class="status status-{{ job.status|lower }}">{{ job.status }}</span><small>{{ job.created_at[:10] }}</small></div></a>{% endfor %}</div>
+    {% else %}<div class="job-list" id="job-list"><div class="empty">아직 생성한 보고서가 없습니다.</div></div>{% endif %}
+    <div id="job-scroll-sentinel" data-has-more="{{ 'true' if has_more else 'false' }}"><span>다음 작업 불러오는 중…</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
